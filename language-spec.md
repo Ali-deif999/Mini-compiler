@@ -8,7 +8,7 @@ A specification on how our language should work and be understood by the compile
 
 
 
-## 1\. Variables and assignment
+## 1- Variables and assignment
 
 
 
@@ -40,7 +40,7 @@ We evaluate the expressions on the right first before updating anything. This ma
 
 
 
-## 2\. Static types
+## 2- Static types
 
 
 
@@ -62,7 +62,7 @@ Types are checked statically: the compiler determines expression types and repor
 
 
 
-## 3\. Output
+## 3- Output
 
 
 
@@ -76,7 +76,7 @@ log: 2 + 3
 
 
 
-## 4\. Arithmetic operators
+## 4- Arithmetic operators
 
 
 
@@ -99,7 +99,7 @@ The arithmetic operators are:
 
 
 
-## 5\. Comparison operators
+## 5-  Comparison operators
 
 
 
@@ -120,7 +120,7 @@ Comparisons produce a `bool` and may be used in conditions:
 
 ## 
 
-## 6\. Logical operators
+## 6-  Logical operators
 
 
 
@@ -146,7 +146,7 @@ Logical operators require `bool` operands. `\&\&` and `||` short-circuit: the ri
 
 
 
-## 7\. Precedence
+## 7- Precedence
 
 
 
@@ -168,7 +168,7 @@ Parentheses override the rules below. Operators on a higher row bind more tightl
 
 
 
-## 8\. Conditions
+## 8- Conditions
 
 An `if` body runs when its parenthesized boolean condition is true. An optional `else` body runs when it is false:
 
@@ -198,7 +198,7 @@ Separate 'if' statements are independent and each condition is checked.
 
 
 
-## 9\. Loops
+## 9- Loops
 
 
 
@@ -228,6 +228,7 @@ loop i from 1 to 3 {
 4. The default step is '1'. A step of '0' is invalid and causes a runtime error before the loop body runs.
 5. After each completed body, add the step to the loop variable. If the initial value is already beyond the end in the step's direction, the body runs zero times.
 6. The loop variable is scoped to the loop and its body. It cannot be used after the loop. A same-named variable outside the loop is unaffected.
+7. Other variables first assigned inside the loop are declared in the nearest enclosing function scope, or in the global scope if there is no function. They remain accessible after the loop. If such a variable already exists in that enclosing scope, the assignment follows the usual reassignment and type-checking rules.
 
 
 

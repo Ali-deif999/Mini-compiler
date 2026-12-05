@@ -1,4 +1,5 @@
 from Lexer.Token import Token, TokenType
+from Semantic.SymbolTable import SymbolTable
 from .AST import (
     Assignment,
     Binary,
@@ -19,9 +20,14 @@ class ParserError(SyntaxError):
 
 
 class Parser:
-    def __init__(self, tokens: list[Token]) -> None:
+    def __init__(
+        self,
+        tokens: list[Token],
+        symbol_table: SymbolTable | None = None,
+    ) -> None:
         self.tokens = tokens
         self.position = 0
+        self.symbol_table = symbol_table if symbol_table is not None else SymbolTable()
 
     def current_token(self) -> Token | None:
         if self.position >= len(self.tokens):
@@ -121,6 +127,11 @@ class Parser:
                 f"at {first_target.location}"
             )
 
+        # A first assignment introduces the name. Existing names are reassigned.
+        for target in targets:
+            if self.symbol_table.lookup(target.value) is None:
+                self.symbol_table.declare(target.value, None, target.location)
+
         return Assignment(targets, values, first_target.location)
 
     def parse_log(self) -> Log:
@@ -192,9 +203,10 @@ class Parser:
 
     def parse_loop(self) -> Loop:
         """Parse loop name from start to end [step amount] { body }."""
-        
+
         loop_token = self.expect(TokenType.KEYWORD, "loop")
-        variable = self.expect(TokenType.IDENTIFIER).value
+        variable_token = self.expect(TokenType.IDENTIFIER)
+        variable = variable_token.value
         self.expect(TokenType.KEYWORD, "from")
         start = self.parse_expression()
         self.expect(TokenType.KEYWORD, "to")
@@ -204,8 +216,26 @@ class Parser:
         if self.match(TokenType.KEYWORD, "step") is not None:
             step = self.parse_expression()
 
-        body = self.parse_block()
-        return Loop(variable, start, end, step, body, loop_token.location)
+        self.symbol_table.enter_loop_scope()
+        try:
+            self.symbol_table.declare_loop_variable(
+                variable,
+                None,
+                variable_token.location,
+            )
+            body = self.parse_block()
+        finally:
+            self.symbol_table.exit_scope()
+
+        return Loop(
+            variable,
+            start,
+            end,
+            step,
+            body,
+            loop_token.location,
+            variable_token.location,
+        )
 
     def parse_expression(self) -> Expression:
         """Start expression parsing at the lowest-precedence operator level."""
@@ -330,6 +360,7 @@ class Parser:
 
         if token.type == TokenType.IDENTIFIER:
             self.advance()
+            self.symbol_table.record_reference(token.value, token.location)
             return Identifier(token.value, token.location)
 
         raise ParserError(

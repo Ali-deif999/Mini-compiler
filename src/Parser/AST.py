@@ -76,3 +76,4 @@ class Loop(Statement):
     step: Expression | None
     body: list[Statement]
     location: SourceLocation
+    variable_location: SourceLocation | None = None
