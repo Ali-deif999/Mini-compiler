@@ -1,0 +1,3 @@
+loop number from 5 to 1 step -1 {
+    log: number
+}

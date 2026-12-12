@@ -90,7 +90,6 @@ class Lexer:
         return Token(TokenType.NUMBER, value, location)
 
     def read_string(self) -> Token:
-        start = self.position
         location = self.current_location()
         self.advance()  # start after the opening quote
         content_start = self.position

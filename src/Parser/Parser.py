@@ -20,11 +20,7 @@ class ParserError(SyntaxError):
 
 
 class Parser:
-    def __init__(
-        self,
-        tokens: list[Token],
-        symbol_table: SymbolTable | None = None,
-    ) -> None:
+    def __init__(self,tokens: list[Token],symbol_table: SymbolTable | None = None,) -> None:
         self.tokens = tokens
         self.position = 0
         self.symbol_table = symbol_table if symbol_table is not None else SymbolTable()
